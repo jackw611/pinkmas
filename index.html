@@ -45,6 +45,19 @@ h2{font:600 13px Inter,sans-serif;color:var(--muted);margin:22px 4px 10px;text-t
 .tag[data-v="3"].on{background:var(--must);color:#fff}
 .tag[data-v="2"].on{background:var(--really);color:#fff}
 .tag[data-v="1"].on{background:var(--want);color:var(--ink)}
+.badge{position:absolute;top:8px;left:8px;z-index:1;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--must);color:#fff;font:600 14px/28px Inter,sans-serif;text-align:center}
+.rank{list-style:none;margin:16px auto 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:640px}
+.row{display:grid;grid-template-columns:30px 64px minmax(0,1fr) 44px;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 10px 10px 12px;border:2px solid var(--must)}
+.row.flash{animation:fl .6s ease-out}
+@keyframes fl{from{background:#fde3ec}to{background:#fff}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none}}
+.num{font:italic 600 28px/1 "Playfair Display",Georgia,serif;color:var(--must);text-align:center}
+.thumb{position:relative;display:block;width:64px;height:80px;border-radius:10px;overflow:hidden;background:#fff}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rinfo .name{-webkit-line-clamp:2}
+.mv{display:flex;flex-direction:column;gap:6px}
+.mv button{width:44px;height:40px;border:0;border-radius:10px;background:#f8eef2;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.mv button:disabled{opacity:.3;cursor:default}
 .empty{text-align:center;color:var(--muted);padding:60px 0}
 footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
 .count{flex:1;font-weight:500}
@@ -69,6 +82,8 @@ const IMG='https://dyr69yan0mo6n.cloudfront.net/prod/6703672/2026/11/';
 const SECTIONS=[['clothing','Clothing'],['jewelry','Jewelry'],['makeup','Makeup'],['hair','Hair'],['body','Body'],['skin','Skincare'],['home','Home']];
 // [id, section, brand, name, price, wasPrice, url, image]
 const ITEMS=[
+[100,'body','Kayali','Yum Vanilla Cupcake 108, Sprinkle Bottle',105,0,'https://www.sephora.com/product/vanilla-cupcake-108-eau-de-parfum-P526397?skuId=2993509','https://www.sephora.com/productimages/sku/s2993509-main-zoom.jpg'],
+[45,'clothing','Peppermayo','Winona Night Slip Dress',83.97,0,'https://peppermayo.com/products/winona-night-slip-dress-chocolate','1794021792701.jpg','A$'],
 [0,'body','Bath & Body Works','Sweetest Song Body Cream',9.47,18.95,'https://www.bathandbodyworks.com/p/sweetest-song-ultimate-hydration-body-cream-028011404','1794691825376.png'],
 [1,'body','Miu Miu','Fleur de Lait Eau de Parfum 3.4 oz',180,0,'https://www.sephora.com/product/fleur-de-lait-eau-de-parfum-P520576','1793935175058.png'],
 [2,'body','Bath & Body Works','Sweetest Song Fragrance Mist',9.47,18.95,'https://www.bathandbodyworks.com/p/sweetest-song-fine-fragrance-mist-028011402','1794691791364.png'],
@@ -146,23 +161,38 @@ const ITEMS=[
 [81,'hair','Kitsch','Sage Leaf Cloud Clip',8,0,'https://mykitsch.com/products/sage-leaf-flat-cloud-clip-small','1794025594420.jpg']
 ];
 const TAGS=[[3,'Must have'],[2,'Really want'],[1,'Just want']];
-const KEY='pinkmas-tags-v1';
+const KEY='pinkmas-tags-v1',RKEY='pinkmas-rank-v1';
 const ORDER=ITEMS.map(i=>i[0]).sort((a,b)=>a-b);
-let tags={};let filter='all';
+const BY={};ITEMS.forEach(i=>BY[i[0]]=i);
+let tags={},rank=[],filter='all';
 
-const money=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const money=(n,c)=>(c||'$')+(Number.isInteger(n)?n:n.toFixed(2));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=img=>/^https?:/.test(img)?img:IMG+img;
+const UP='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DOWN='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function encode(){return ORDER.map(id=>tags[id]||0).join('')}
-function decode(s){const t={};ORDER.forEach((id,i)=>{const v=+s[i];if(v>=1&&v<=3)t[id]=v});return t}
+function syncRank(){
+  rank=rank.filter((id,i)=>tags[id]===3&&rank.indexOf(id)===i);
+  ORDER.forEach(id=>{if(tags[id]===3&&!rank.includes(id))rank.push(id)});
+}
+function encode(){return ORDER.map(id=>tags[id]||0).join('')+(rank.length?'-'+rank.join('.'):'')}
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(tags))}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(tags));localStorage.setItem(RKEY,JSON.stringify(rank))}catch(e){}
   try{history.replaceState(null,'','#'+encode())}catch(e){}
 }
+function fromHash(){
+  const m=location.hash.slice(1).match(/^([0-3]+)(?:-([\d.]+))?$/);
+  if(!m||m[1].length!==ORDER.length)return false;
+  tags={};ORDER.forEach((id,i)=>{const v=+m[1][i];if(v)tags[id]=v});
+  rank=m[2]?m[2].split('.').map(Number).filter(id=>BY[id]):[];
+  syncRank();return true;
+}
 function load(){
-  const h=location.hash.slice(1);
-  if(/^[0-3]+$/.test(h)&&h.length===ORDER.length){tags=decode(h);return}
+  if(fromHash())return;
   try{tags=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){tags={}}
+  try{rank=JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){rank=[]}
+  syncRank();
 }
 
 const list=document.getElementById('list'),chips=document.getElementById('chips'),count=document.getElementById('count'),send=document.getElementById('send');
@@ -171,25 +201,38 @@ function renderChips(){
   const n=v=>ITEMS.filter(i=>(tags[i[0]]||0)===v).length;
   const opts=[['all','All',ITEMS.length],['3','Must have',n(3)],['2','Really want',n(2)],['1','Just want',n(1)],['0','Not tagged',n(0)]];
   chips.innerHTML=opts.map(([k,l,c])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}<b>${c}</b></button>`).join('');
-  const done=ITEMS.length-n(0);
-  count.innerHTML=`${done} <span>of ${ITEMS.length} tagged</span>`;
+  count.innerHTML=`${ITEMS.length-n(0)} <span>of ${ITEMS.length} tagged</span>`;
   const url=location.href.split('#')[0]+'#'+encode();
   const ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
   send.href='sms:+15595382923'+(ios?'&':'?')+'body='+encodeURIComponent('My Pinkmas picks: '+url);
 }
 
 function card(i){
-  const [id,,brand,name,p,was,url,img]=i;const t=tags[id]||0;
+  const [id,,brand,name,p,was,url,img,cur]=i;const t=tags[id]||0;const r=rank.indexOf(id);
   return `<article class="card" data-id="${id}" data-t="${t}">
-    <a class="pic" href="${esc(url)}" target="_blank" rel="noopener"><img src="${IMG+img}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer"></a>
+    <a class="pic" href="${esc(url)}" target="_blank" rel="noopener">${r>=0?`<span class="badge">${r+1}</span>`:''}<img src="${esc(src(img))}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer"></a>
     <div class="info"><div class="brand">${esc(brand)}</div><div class="name">${esc(name)}</div>
-    <div class="price">${money(p)}${was?`<s>${money(was)}</s>`:''}</div></div>
+    <div class="price">${money(p,cur)}${was?`<s>${money(was,cur)}</s>`:''}</div></div>
     <div class="tags">${TAGS.map(([v,l])=>`<button class="tag${t===v?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>
   </article>`;
 }
 
+function row(id,k){
+  const [,,brand,name,p,was,url,img,cur]=BY[id];
+  return `<li class="row" data-id="${id}">
+    <span class="num">${k+1}</span>
+    <a class="thumb" href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(src(img))}" alt="${esc(name)}" referrerpolicy="no-referrer"></a>
+    <div class="rinfo"><div class="brand">${esc(brand)}</div><div class="name">${esc(name)}</div><div class="price">${money(p,cur)}${was?`<s>${money(was,cur)}</s>`:''}</div></div>
+    <div class="mv"><button data-mv="-1" aria-label="Move up"${k===0?' disabled':''}>${UP}</button><button data-mv="1" aria-label="Move down"${k===rank.length-1?' disabled':''}>${DOWN}</button></div>
+  </li>`;
+}
+
 function render(){
   renderChips();
+  if(filter==='3'){
+    list.innerHTML=rank.length?`<ol class="rank">${rank.map(row).join('')}</ol>`:'<p class="empty">Nothing here yet</p>';
+    return;
+  }
   const show=i=>filter==='all'||String(tags[i[0]]||0)===filter;
   let html='';
   for(const [k,label] of SECTIONS){
@@ -200,13 +243,25 @@ function render(){
 }
 
 list.addEventListener('click',e=>{
+  const m=e.target.closest('[data-mv]');
+  if(m){
+    const id=+m.closest('.row').dataset.id,i=rank.indexOf(id),j=i+(+m.dataset.mv);
+    if(j<0||j>=rank.length)return;
+    [rank[i],rank[j]]=[rank[j],rank[i]];save();render();
+    const r=list.querySelector(`.row[data-id="${id}"]`);
+    if(r){r.classList.add('flash');r.scrollIntoView({block:'nearest'});const b=r.querySelector(`[data-mv="${m.dataset.mv}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})}
+    return;
+  }
   const b=e.target.closest('.tag');if(!b)return;
   const c=b.closest('.card'),id=+c.dataset.id,v=+b.dataset.v;
   if(tags[id]===v)delete tags[id];else tags[id]=v;
+  rank=rank.filter(x=>x!==id);if(tags[id]===3)rank.push(id);
   save();
   if(filter==='all'){
     const t=tags[id]||0;c.dataset.t=t;
     c.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',+x.dataset.v===t));
+    list.querySelectorAll('.card').forEach(x=>{const r=rank.indexOf(+x.dataset.id),bd=x.querySelector('.badge');
+      if(r<0){if(bd)bd.remove()}else if(bd)bd.textContent=r+1;else x.querySelector('.pic').insertAdjacentHTML('afterbegin',`<span class="badge">${r+1}</span>`)});
     renderChips();
   }else render();
 });
@@ -214,7 +269,7 @@ chips.addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;
   filter=b.dataset.f;render();window.scrollTo({top:0});
 });
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^[0-3]+$/.test(h)&&h.length===ORDER.length&&h!==encode()){tags=decode(h);try{localStorage.setItem(KEY,JSON.stringify(tags))}catch(e){}render()}});
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==encode()&&fromHash()){save();render()}});
 
 load();save();render();
 }
