@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbeef2">
+<title>Pinkmas Final Pick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbeef2;--card:#fff;--ink:#3b1d2a;--muted:#9a7484;--line:#f0d6df;
+  --must:#c2185b;--really:#e86a92;--want:#f4b6c8;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 10px;font:italic 600 32px/1 "Playfair Display",Georgia,serif;letter-spacing:.2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f3dde5;border-radius:14px;padding:4px;margin:0 0 10px;max-width:520px}
+.tab{border:0;border-radius:10px;padding:10px 6px;min-height:44px;background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tab b{font-weight:500;color:var(--muted);margin-left:4px}
+.tab.on{background:#fff;box-shadow:0 1px 3px rgba(59,29,42,.12)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.chip b{font-weight:600;color:var(--muted);margin-left:4px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on b{color:#f3c9d7}
+main{max-width:1180px;margin:0 auto;padding:8px 12px 24px}
+h2{font:600 13px Inter,sans-serif;color:var(--muted);margin:22px 4px 10px;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line);border:2px solid transparent;transition:border-color .15s}
+.card[data-t="3"]{border-color:var(--must)}
+.card[data-t="2"]{border-color:var(--really)}
+.card[data-t="1"]{border-color:var(--want)}
+.pic{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:#fff}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:10px 12px 0;flex:1}
+.brand{font-size:12px;color:var(--muted);font-weight:500}
+.name{font-weight:500;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{margin-top:4px;font-weight:600;white-space:nowrap}
+.price s{color:var(--muted);font-weight:400;margin-left:6px}
+.tags{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px}
+.tag{border:0;border-radius:10px;padding:9px 2px;min-height:40px;font:500 12px/1.15 Inter,sans-serif;background:#f8eef2;color:var(--ink);cursor:pointer}
+.tag[data-v="3"].on{background:var(--must);color:#fff}
+.tag[data-v="2"].on{background:var(--really);color:#fff}
+.tag[data-v="1"].on{background:var(--want);color:var(--ink)}
+.badge{position:absolute;top:8px;left:8px;z-index:1;min-width:28px;height:28px;padding:0 8px;border-radius:14px;background:var(--must);color:#fff;font:600 14px/28px Inter,sans-serif;text-align:center}
+.rank{list-style:none;margin:16px auto 0;padding:0;display:flex;flex-direction:column;gap:10px;max-width:640px}
+.row{display:grid;grid-template-columns:30px 64px minmax(0,1fr) 44px;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 10px 10px 12px;border:2px solid var(--must)}
+.row.flash{animation:fl .6s ease-out}
+@keyframes fl{from{background:#fde3ec}to{background:#fff}}
+@media(prefers-reduced-motion:reduce){.row.flash{animation:none}}
+.num{font:italic 600 28px/1 "Playfair Display",Georgia,serif;color:var(--must);text-align:center}
+.thumb{position:relative;display:block;width:64px;height:80px;border-radius:10px;overflow:hidden;background:#fff}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rinfo .name{-webkit-line-clamp:2}
+.mv{display:flex;flex-direction:column;gap:6px}
+.mv button{width:44px;height:40px;border:0;border-radius:10px;background:#f8eef2;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.mv button:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.count{flex:1;font-weight:500}
+.count span{color:var(--muted);font-weight:400}
+.send{border:0;border-radius:999px;background:var(--must);color:#fff;font:600 15px Inter,sans-serif;padding:13px 22px;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.sub{font:600 15px Inter,sans-serif;color:var(--muted);margin:-4px 0 2px}
+.kind{display:inline-block;font:500 11px Inter,sans-serif;color:var(--must);background:#fde3ec;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.row{grid-template-columns:34px 64px minmax(0,1fr) 44px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pinkmas</h1>
+  <div class="sub">Final pick</div>
+</header>
+<main><ol class="rank" id="list"></ol></main>
+<footer>
+  <div class="count" id="count"></div>
+  <a class="send" id="send" href="#">Send to Jack</a>
+</footer>
+<script>
+{
+const IMG='https://dyr69yan0mo6n.cloudfront.net/prod/6703672/2026/11/';
+// [id, group, brand, name, price, wasPrice, url, image]
+const PICKS=[[100,"gifts","Kayali","Yum Vanilla Cupcake 108, Sprinkle Bottle",105,0,"https://www.sephora.com/product/vanilla-cupcake-108-eau-de-parfum-P526397?skuId=2993509","https://www.sephora.com/productimages/sku/s2993509-main-zoom.jpg"],
+[90,"stocking","MommeSilk","Silk Hair Cap, Rosy Pink",29,39,"https://www.mommesilk.com/products/clearance---22-momme-silk-hair-cap---extra-large-volume","1794023700825.png"],
+[53,"gifts","Free People","Tricia Fix Butterfly Tank",78,0,"https://www.freepeople.com/shop/tricia-fix-butterfly-tank/","1794086191988.png"],
+[12,"stocking","Jellycat","Leola Bear Ornament",28,0,"https://us.jellycat.com/leola-bear-winter-warmer-decoration/","1794020478989.png"],
+[69,"gifts","Chanel","Les Beiges Water-Fresh Blush",56,0,"https://www.chanel.com/us/makeup/p/184940/les-beiges-water-fresh-blush/","1793937470020.png"],
+[83,"stocking","Oribe","Royal Blowout Spray 1.7 oz",28,0,"https://www.sephora.com/product/oribe-royal-blowout-heat-styling-spray-P469155","1793934975776.png"],
+[23,"gifts","Abercrombie","Slim Zip Vegan Suede Jacket",97.5,130,"https://www.abercrombie.com/shop/us/p/slim-zip-vegan-suede-jacket-63260837","1793982939598.jpg"],
+[2,"stocking","Bath & Body Works","Sweetest Song Fragrance Mist",9.47,18.95,"https://www.bathandbodyworks.com/p/sweetest-song-fine-fragrance-mist-028011402","1794691791364.png"],
+[3,"gifts","Salt & Stone","Full Body Set, Saffron & Cedar",99,143,"https://www.saltandstone.com/products/limited-full-body-sets","1793935794475.png"],
+[5,"stocking","Patchology","Eye Want Cake Eye Patches, 5 Pairs",17,0,"https://www.patchology.com/products/eye-want-cake","1794691499391.png"],
+[46,"gifts","Abercrombie","Vegan Leather Bubble Hem Coat",54.97,170,"https://www.abercrombie.com/shop/us/p/vegan-leather-bubble-hem-coat-62515838","1793983260770.jpg"],
+[0,"stocking","Bath & Body Works","Sweetest Song Body Cream",9.47,18.95,"https://www.bathandbodyworks.com/p/sweetest-song-ultimate-hydration-body-cream-028011404","1794691825376.png"],
+[75,"gifts","Chanel","Les Beiges Serum Concealer",53,0,"https://www.chanel.com/us/makeup/p/184016/les-beiges-serum-concealer-natural-healthy-glow/","1793939511423.png"],
+[72,"stocking","Embroidera","Custom Name Makeup Pouch",36.99,0,"https://embroidera.us/products/makeup-pouch-white-garden-ruffle-custom-name","1793983933433.jpg"],
+[16,"gifts","Free People","Hit The Slopes Fleece Jacket",168,0,"https://www.freepeople.com/shop/hit-the-slopes-fleece-jacket/","1794092608325.png"],
+[81,"stocking","Kitsch","Sage Leaf Cloud Clip",8,0,"https://mykitsch.com/products/sage-leaf-flat-cloud-clip-small","1794025594420.jpg"],
+[29,"gifts","Free People","Blush Hour Tee",48,0,"https://www.freepeople.com/shop/blush-hour-tee/","1794091214828.png"],
+[10,"gifts","Voluspa","Rose Petal Ice Cream Candle",48,0,"https://voluspa.com/products/rose-petal-ice-cream-large-jar-candle","1794020235004.jpg"],
+[82,"gifts","Mason Pearson","Pocket Brush, Pink",170,0,"https://masonpearson.com/product/pocket-bristle-nylon-hairbrush-bn4/","1794022189793.png"],
+[89,"gifts","Dom Dom","Metal Hair Rollers",48,0,"https://domdomhair.com/products/metal-hair-rollers","1794025144958.png"],
+[64,"gifts","BaubleBar","Pavé Bubble Name Bracelet",58,0,"https://www.baublebar.com/products/custom-slider-bracelet-gold-pave","1794026365588.png"],
+[41,"gifts","Free People","Ever Afternoon Triangle Cami",38,0,"https://www.freepeople.com/shop/ever-afternoon-triangle-cami/","1794086637550.png"],
+[92,"gifts","Gisou","Honey Gloss On The Go",54,0,"https://gisou.com/products/honey-gloss-on-the-go","1794024192714.jpg"]];
+const KEY='pinkmas-final-v1';
+const BY={};PICKS.forEach(p=>BY[p[0]]=p);
+let order=PICKS.map(p=>p[0]);
+const money=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const src=img=>/^https?:/.test(img)?img:IMG+img;
+const UP='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DOWN='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function valid(a){return Array.isArray(a)&&a.length===PICKS.length&&a.every(id=>BY[id])&&new Set(a).size===a.length}
+function load(){
+  const h=location.hash.slice(1);
+  if(/^[\d.]+$/.test(h)){const a=h.split('.').map(Number);if(valid(a)){order=a;return}}
+  try{const a=JSON.parse(localStorage.getItem(KEY));if(valid(a))order=a}catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(order))}catch(e){}
+  try{history.replaceState(null,'','#'+order.join('.'))}catch(e){}
+}
+const list=document.getElementById('list'),count=document.getElementById('count'),send=document.getElementById('send');
+function render(){
+  list.innerHTML=order.map((id,k)=>{const [,g,brand,name,p,was,url,img]=BY[id];
+    return `<li class="row" data-id="${id}">
+    <span class="num">${k+1}</span>
+    <a class="thumb" href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(src(img))}" alt="${esc(name)}" referrerpolicy="no-referrer"></a>
+    <div class="rinfo"><div class="brand">${esc(brand)}${g==='stocking'?'<span class="kind">Stocking stuffer</span>':''}</div><div class="name">${esc(name)}</div><div class="price">${money(p)}${was?`<s>${money(was)}</s>`:''}</div></div>
+    <div class="mv"><button data-mv="-1" aria-label="Move up"${k===0?' disabled':''}>${UP}</button><button data-mv="1" aria-label="Move down"${k===order.length-1?' disabled':''}>${DOWN}</button></div>
+  </li>`}).join('');
+  count.innerHTML=`${order.length} <span>picks</span>`;
+  const url=location.href.split('#')[0]+'#'+order.join('.');
+  const ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
+  send.href='sms:+15595382923'+(ios?'&':'?')+'body='+encodeURIComponent('My final Pinkmas order: '+url);
+}
+list.addEventListener('click',e=>{
+  const m=e.target.closest('[data-mv]');if(!m)return;
+  const id=+m.closest('.row').dataset.id,i=order.indexOf(id),j=i+(+m.dataset.mv);
+  if(j<0||j>=order.length)return;
+  [order[i],order[j]]=[order[j],order[i]];save();render();
+  const r=list.querySelector(`.row[data-id="${id}"]`);
+  if(r){r.classList.add('flash');r.scrollIntoView({block:'nearest'});const b=r.querySelector(`[data-mv="${m.dataset.mv}"]`);if(b&&!b.disabled)b.focus({preventScroll:true})}
+});
+load();save();render();
+}
+</script>
+</body>
+</html>
