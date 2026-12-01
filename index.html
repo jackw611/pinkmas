@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbeef2">
+<title>Pinkmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbeef2;--card:#fff;--ink:#3b1d2a;--muted:#9a7484;--line:#f0d6df;
+  --must:#c2185b;--really:#e86a92;--want:#f4b6c8;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(14px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0 0 10px;font:italic 600 32px/1 "Playfair Display",Georgia,serif;letter-spacing:.2px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer}
+.chip b{font-weight:600;color:var(--muted);margin-left:4px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.on b{color:#f3c9d7}
+main{max-width:1180px;margin:0 auto;padding:8px 12px 24px}
+h2{font:600 13px Inter,sans-serif;color:var(--muted);margin:22px 4px 10px;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line);border:2px solid transparent;transition:border-color .15s}
+.card[data-t="3"]{border-color:var(--must)}
+.card[data-t="2"]{border-color:var(--really)}
+.card[data-t="1"]{border-color:var(--want)}
+.pic{display:block;position:relative;aspect-ratio:4/5;overflow:hidden;background:#fff}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:10px 12px 0;flex:1}
+.brand{font-size:12px;color:var(--muted);font-weight:500}
+.name{font-weight:500;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.price{margin-top:4px;font-weight:600;white-space:nowrap}
+.price s{color:var(--muted);font-weight:400;margin-left:6px}
+.tags{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px}
+.tag{border:0;border-radius:10px;padding:9px 2px;min-height:40px;font:500 12px/1.15 Inter,sans-serif;background:#f8eef2;color:var(--ink);cursor:pointer}
+.tag[data-v="3"].on{background:var(--must);color:#fff}
+.tag[data-v="2"].on{background:var(--really);color:#fff}
+.tag[data-v="1"].on{background:var(--want);color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:60px 0}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.count{flex:1;font-weight:500}
+.count span{color:var(--muted);font-weight:400}
+.send{border:0;border-radius:999px;background:var(--must);color:#fff;font:600 15px Inter,sans-serif;padding:13px 22px;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pinkmas</h1>
+  <div class="chips" id="chips"></div>
+</header>
+<main id="list"></main>
+<footer>
+  <div class="count" id="count"></div>
+  <a class="send" id="send" href="#">Send to Jack</a>
+</footer>
+<script>
+{
+const IMG='https://dyr69yan0mo6n.cloudfront.net/prod/6703672/2026/11/';
+const SECTIONS=[['clothing','Clothing'],['jewelry','Jewelry'],['makeup','Makeup'],['hair','Hair'],['body','Body'],['skin','Skincare'],['home','Home']];
+// [id, section, brand, name, price, wasPrice, url, image]
+const ITEMS=[
+[0,'body','Bath & Body Works','Sweetest Song Body Cream',9.47,18.95,'https://www.bathandbodyworks.com/p/sweetest-song-ultimate-hydration-body-cream-028011404','1794691825376.png'],
+[1,'body','Miu Miu','Fleur de Lait Eau de Parfum 3.4 oz',180,0,'https://www.sephora.com/product/fleur-de-lait-eau-de-parfum-P520576','1793935175058.png'],
+[2,'body','Bath & Body Works','Sweetest Song Fragrance Mist',9.47,18.95,'https://www.bathandbodyworks.com/p/sweetest-song-fine-fragrance-mist-028011402','1794691791364.png'],
+[3,'body','Salt & Stone','Full Body Set, Saffron & Cedar',99,143,'https://www.saltandstone.com/products/limited-full-body-sets','1793935794475.png'],
+[4,'body','Sol de Janeiro','Cheirosa 68 Hair & Body Mist',19.5,26,'https://www.sephora.com/product/sol-de-janeiro-mini-beija-flor-body-hair-mist-P482745','1793935266675.png'],
+[6,'skin','TIRTIR','Ceramic Cream 1.69 oz',20.37,0,'https://tirtir.global/products/ceramic-cream','1793936327549.png'],
+[8,'skin','innisfree','Daily UV Invisible Sunscreen 3.38 oz',32,0,'https://www.sephora.com/product/daily-uv-defense-suncreen-lotion-100ml-P520397','1793935547847.png'],
+[10,'home','Voluspa','Rose Petal Ice Cream Candle',48,0,'https://voluspa.com/products/rose-petal-ice-cream-large-jar-candle','1794020235004.jpg'],
+[11,'home','LoveShackFancy','Gilded Heirloom Round Frame',65,0,'https://www.loveshackfancy.com/products/gilded-heirloom-round-picture-frame','1794025781639.jpg'],
+[12,'home','Jellycat','Leola Bear Ornament',28,0,'https://us.jellycat.com/leola-bear-winter-warmer-decoration/','1794020478989.png'],
+[13,'home','Voluspa','Sweet Treats Candle Bundle',100,0,'https://voluspa.com/products/sweet-treats-classic-candle-bundle','1794020286352.jpg'],
+[15,'clothing','Free People','Day Drift Pants',98,0,'https://www.freepeople.com/shop/day-drift-pants/','1794093953154.jpg'],
+[16,'clothing','Free People','Hit The Slopes Fleece Jacket',168,0,'https://www.freepeople.com/shop/hit-the-slopes-fleece-jacket/','1794092608325.png'],
+[17,'clothing','Free People','Vibe Check Pullover',78,0,'https://www.freepeople.com/shop/vibe-check-pullover/','1794092086864.jpg'],
+[18,'clothing','Cider','Satin Lace Trim Shorts',27.9,0,'https://www.shopcider.com/goods/satin-mid-rise-lace-trim-shorts-115421233','1794085321699.jpg'],
+[19,'clothing','Cider','Leopard Bow Mini Nightdress',27.9,0,'https://www.shopcider.com/goods/chiffon-square-neck-high-rise-leopard-bowknot-oversized-nightdress-114339696','1794029943697.png'],
+[20,'clothing','Cider','Knit Boat Neck Ruffle Sleeve Sweater',44.9,0,'https://www.shopcider.com/goods/knit-boat-neck-ruffle-sleeve-drawstring-oversized-sweater-115763687','1794029303784.png'],
+[21,'clothing','Moragirls','Golden Flow Gauchos',89,0,'https://www.moragirls.com/products/golden-flow-gauchos-pants','1794028103784.jpg'],
+[23,'clothing','Abercrombie','Slim Zip Vegan Suede Jacket',97.5,130,'https://www.abercrombie.com/shop/us/p/slim-zip-vegan-suede-jacket-63260837','1793982939598.jpg'],
+[24,'clothing','Aritzia','Grenache Satin Camisole',78.4,98,'https://www.aritzia.com/us/en/product/grenache-satin-camisole/131563.html','1793944982375.jpg'],
+[27,'clothing','Free People','Ana Printed Micro Shorts',78,0,'https://www.freepeople.com/shop/ana-printed-micro-shorts/','1794092924774.png'],
+[28,'clothing','Free People','Sweat Equity Convertible Pants',128,0,'https://www.freepeople.com/shop/sweat-equity-convertible-pants/','1794092467439.png'],
+[29,'clothing','Free People','Blush Hour Tee',48,0,'https://www.freepeople.com/shop/blush-hour-tee/','1794091214828.png'],
+[30,'clothing','Wiwor','Ruffle Floral Bikini',26.9,48.95,'https://www.wiwor.com/products/boho-layered-ruffle-tie-floral-slide-triangle-bikini-two-piece-swimsuit','1794030830101.jpg'],
+[31,'clothing','Cider','Denim Peter Pan Collar Blouse',47.9,0,'https://www.shopcider.com/product/detail?pid=114346275','1794029826484.jpg'],
+[32,'clothing','Cider','Wool Blend Drawstring Trousers',37.9,0,'https://www.shopcider.com/goods/wool-blend-mid-rise-drawstring-straight-leg-trousers-115808301','1794029174611.png'],
+[36,'clothing','Aritzia','Babaton Slip Satin Maxi Skirt',78.4,98,'https://www.aritzia.com/us/en/product/slip-satin-maxi-skirt/118884.html','1793944710357.png'],
+[37,'clothing','Alo','Match Point Tennis Skirt',54,78,'https://www.aloyoga.com/products/w6240r-match-point-tennis-skirt-black','1793943219325.jpg'],
+[39,'clothing','Free People','True Charm Embroidered Short Set',148,0,'https://www.freepeople.com/shop/true-charm-embroidered-short-set/','1794092834621.png'],
+[40,'clothing','Free People','Make Me Yours Cami',58,0,'https://www.freepeople.com/shop/make-me-yours-cami/','1794092358109.png'],
+[41,'clothing','Free People','Ever Afternoon Triangle Cami',38,0,'https://www.freepeople.com/shop/ever-afternoon-triangle-cami/','1794086637550.png'],
+[42,'clothing','Elysiian','Montauk Bikini Bottom',38,58,'https://www.elysiian.com/products/montauk-reversible-bikini-bottom-black-and-white-contrast','1794030466688.jpg'],
+[54,'clothing','Elysiian','Montauk Bikini Top',38,69,'https://www.elysiian.com/products/montauk-bikini-top-black-and-white-contrast','1794030434611.jpg'],
+[43,'clothing','Cider','Denim Micro Shorts',34.9,0,'https://www.shopcider.com/goods/denim-mid-rise-micro-wide-leg-shorts-114372869','1794029710691.jpg'],
+[44,'clothing','Moragirls','Malibu Sands Pants',89,0,'https://www.moragirls.com/products/laguna-pants','1794029103852.png'],
+[56,'clothing','Moragirls','Malibu Sands Top',49,0,'https://www.moragirls.com/products/malibu-sands-top','1794029039154.png'],
+[46,'clothing','Abercrombie','Vegan Leather Bubble Hem Coat',54.97,170,'https://www.abercrombie.com/shop/us/p/vegan-leather-bubble-hem-coat-62515838','1793983260770.jpg'],
+[48,'clothing','Aritzia','Refine Shine Audience Halter Top',70.4,88,'https://www.aritzia.com/us/en/product/refine-shine%E2%84%A2-audience-halter-top/136051.html','1793944398688.png'],
+[51,'clothing','Free People','Racket Ready Set',148,0,'https://www.freepeople.com/shop/racket-ready-set/','1794092722526.png'],
+[52,'clothing','Free People','Vibe Check Shorties',48,0,'https://www.freepeople.com/shop/vibe-check-shorties/','1794092225179.png'],
+[53,'clothing','Free People','Tricia Fix Butterfly Tank',78,0,'https://www.freepeople.com/shop/tricia-fix-butterfly-tank/','1794086191988.png'],
+[55,'clothing','Cider','Fringed Wrap Cardigan',57.9,0,'https://www.shopcider.com/goods/fringed-knit-fabric-collar-long-sleeve-cardigan-with-belt-114979218','1794029414332.jpg'],
+[57,'clothing','Peppermayo','Natalya Maxi Skirt',49.8,83,'https://us.peppermayo.com/products/natalya-maxi-skirt-yellow','1794021648511.jpg'],
+[59,'clothing','Aritzia','Henrietta Satin Skirt',118.4,148,'https://www.aritzia.com/us/en/product/henrietta-satin-skirt/128560.html','1793945058332.jpg'],
+[60,'clothing','Aritzia','Capture Satin Skirt',102.4,128,'https://www.aritzia.com/us/en/product/capture-satin-skirt/129755.html','1793944070424.jpg'],
+[61,'clothing','lululemon','Groove Wide-Leg Pant',128,0,'https://shop.lululemon.com/p/groove-high-rise-wide-leg-pant-regular/gdpt9tqn0j','1793942297157.jpg'],
+[62,'jewelry','Oomiay','Bolt Ring',85,0,'https://oomiay.com/products/bolt-ring','1794027784811.png'],
+[63,'jewelry','Swarovski','Matrix Bangle, Pink',149,249,'https://www.swarovski.com/en-US/p-M5708110/Matrix-bangle-Baguette-cut-Octagon-shape-Pink-18K-gold-finish','1793984250327.jpg'],
+[64,'jewelry','BaubleBar','Pavé Bubble Name Bracelet',58,0,'https://www.baublebar.com/products/custom-slider-bracelet-gold-pave','1794026365588.png'],
+[66,'jewelry','Brook & York','Beaded Charm Necklace',78,0,'https://brookandyork.com/products/build-your-own-beaded-necklace','1793985293539.png'],
+[67,'jewelry','Brook & York','Avery Birthstone Initial Necklace',116,0,'https://brookandyork.com/products/avery-birthstone-initial-necklace','1793984976782.jpg'],
+[68,'makeup','Stoney Clover Lane','Small Pouch',98,0,'https://www.stoneycloverlane.com/products/pit-stop-in-provence-small-pouch','1794026739821.png'],
+[72,'makeup','Embroidera','Custom Name Makeup Pouch',36.99,0,'https://embroidera.us/products/makeup-pouch-white-garden-ruffle-custom-name','1793983933433.jpg'],
+[69,'makeup','Chanel','Les Beiges Water-Fresh Blush',56,0,'https://www.chanel.com/us/makeup/p/184940/les-beiges-water-fresh-blush/','1793937470020.png'],
+[75,'makeup','Chanel','Les Beiges Serum Concealer',53,0,'https://www.chanel.com/us/makeup/p/184016/les-beiges-serum-concealer-natural-healthy-glow/','1793939511423.png'],
+[74,'makeup','Charlotte Tilbury','Pillow Talk Beauty Soulmates Palette',55,0,'https://www.sephora.com/product/pillow-talk-beauty-soulmates-brighten-blush-palette-P516013','1793934700589.png'],
+[71,'makeup','Patrick Ta','Major Headlines Blush Duo',40,0,'https://www.sephora.com/product/patrick-ta-major-headlines-cream-powder-blush-duo-P458747','1793933845863.png'],
+[76,'makeup','Huda Beauty','Lip Contour Stain, Baby Pink',25,0,'https://www.sephora.com/product/huda-beauty-lip-contour-stain-P516661','1793935361902.png'],
+[70,'makeup','ONE/SIZE','Powder Melt Setting Spray',34,0,'https://www.sephora.com/product/powder-melt-glass-setting-spray-P516174','1793934759056.png'],
+[77,'makeup','Hourglass','No. 15 Blush Brush',48,0,'https://www.sephora.com/product/hourglass-no-15-blush-brush-P512280','1793934505490.png'],
+[79,'makeup','Hourglass','Unlocked Mascara',34,0,'https://www.sephora.com/product/hourglass-unlocked-instant-extensions-mascara-P460829','1793934823553.png'],
+[80,'makeup','Make Up For Ever','Artist Color Pencil Eyeliner',26,0,'https://www.sephora.com/product/make-up-for-ever-artist-color-pencil-longwear-eyeliner-P511574','1793934418021.png'],
+[93,'hair','Dyson','Airstrait, Ceramic Pink',499,0,'https://www.sephora.com/product/airstrait-tm-wet-to-dry-straightener-P515986','1793935892801.png'],
+[92,'hair','Gisou','Honey Gloss On The Go',54,0,'https://gisou.com/products/honey-gloss-on-the-go','1794024192714.jpg'],
+[84,'hair','Gisou','Mini Hair Perfume, Vanilla Glaze',20,25,'https://www.sephora.com/product/mini-honey-infused-hair-perfume-in-vanilla-glaze-P525473','1793933560907.png'],
+[88,'hair','Oribe','Hair Alchemy Serum 5.9 oz',66,0,'https://www.sephora.com/product/oribe-hair-alchemy-strengthening-treatment-serum-P479978','1793933434783.png'],
+[83,'hair','Oribe','Royal Blowout Spray 1.7 oz',28,0,'https://www.sephora.com/product/oribe-royal-blowout-heat-styling-spray-P469155','1793934975776.png'],
+[94,'hair','Kérastase','Elixir Ultime Hair Oil',64,0,'https://www.sephora.com/product/kerastase-elixir-ultime-refillable-hydrating-hair-oil-P511702','1793933637281.png'],
+[82,'hair','Mason Pearson','Pocket Brush, Pink',170,0,'https://masonpearson.com/product/pocket-bristle-nylon-hairbrush-bn4/','1794022189793.png'],
+[87,'hair','Emi Jay','Mini Boar Bristle Brush',48,0,'https://www.sephora.com/product/mini-boar-bristle-hair-brush-in-pink-sugar-P515251','1793934588669.jpg'],
+[91,'hair','Emi Jay','Big Effing Clip, Pink Sugar',36,0,'https://www.sephora.com/product/big-effing-hair-claw-clip-in-pink-sugar-P515270','1793933718268.jpg'],
+[90,'hair','MommeSilk','Silk Hair Cap, Rosy Pink',29,39,'https://www.mommesilk.com/products/clearance---22-momme-silk-hair-cap---extra-large-volume','1794023700825.png'],
+[89,'hair','Dom Dom','Metal Hair Rollers',48,0,'https://domdomhair.com/products/metal-hair-rollers','1794025144958.png'],
+[85,'hair','Kitsch','XL Thermal Rollers',16,0,'https://mykitsch.com/products/xl-thermal-rollers-4pc-set-terracotta','1794025350066.jpg'],
+[81,'hair','Kitsch','Sage Leaf Cloud Clip',8,0,'https://mykitsch.com/products/sage-leaf-flat-cloud-clip-small','1794025594420.jpg']
+];
+const TAGS=[[3,'Must have'],[2,'Really want'],[1,'Just want']];
+const KEY='pinkmas-tags-v1';
+const ORDER=ITEMS.map(i=>i[0]).sort((a,b)=>a-b);
+let tags={};let filter='all';
+
+const money=n=>'$'+(Number.isInteger(n)?n:n.toFixed(2));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function encode(){return ORDER.map(id=>tags[id]||0).join('')}
+function decode(s){const t={};ORDER.forEach((id,i)=>{const v=+s[i];if(v>=1&&v<=3)t[id]=v});return t}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(tags))}catch(e){}
+  try{history.replaceState(null,'','#'+encode())}catch(e){}
+}
+function load(){
+  const h=location.hash.slice(1);
+  if(/^[0-3]+$/.test(h)&&h.length===ORDER.length){tags=decode(h);return}
+  try{tags=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){tags={}}
+}
+
+const list=document.getElementById('list'),chips=document.getElementById('chips'),count=document.getElementById('count'),send=document.getElementById('send');
+
+function renderChips(){
+  const n=v=>ITEMS.filter(i=>(tags[i[0]]||0)===v).length;
+  const opts=[['all','All',ITEMS.length],['3','Must have',n(3)],['2','Really want',n(2)],['1','Just want',n(1)],['0','Not tagged',n(0)]];
+  chips.innerHTML=opts.map(([k,l,c])=>`<button class="chip${filter===k?' on':''}" data-f="${k}">${l}<b>${c}</b></button>`).join('');
+  const done=ITEMS.length-n(0);
+  count.innerHTML=`${done} <span>of ${ITEMS.length} tagged</span>`;
+  const url=location.href.split('#')[0]+'#'+encode();
+  const ios=/iPhone|iPad|iPod|Mac/.test(navigator.userAgent);
+  send.href='sms:+15595382923'+(ios?'&':'?')+'body='+encodeURIComponent('My Pinkmas picks: '+url);
+}
+
+function card(i){
+  const [id,,brand,name,p,was,url,img]=i;const t=tags[id]||0;
+  return `<article class="card" data-id="${id}" data-t="${t}">
+    <a class="pic" href="${esc(url)}" target="_blank" rel="noopener"><img src="${IMG+img}" alt="${esc(name)}" loading="lazy" referrerpolicy="no-referrer"></a>
+    <div class="info"><div class="brand">${esc(brand)}</div><div class="name">${esc(name)}</div>
+    <div class="price">${money(p)}${was?`<s>${money(was)}</s>`:''}</div></div>
+    <div class="tags">${TAGS.map(([v,l])=>`<button class="tag${t===v?' on':''}" data-v="${v}">${l}</button>`).join('')}</div>
+  </article>`;
+}
+
+function render(){
+  renderChips();
+  const show=i=>filter==='all'||String(tags[i[0]]||0)===filter;
+  let html='';
+  for(const [k,label] of SECTIONS){
+    const items=ITEMS.filter(i=>i[1]===k&&show(i));
+    if(items.length)html+=`<h2>${label}</h2><div class="grid">${items.map(card).join('')}</div>`;
+  }
+  list.innerHTML=html||'<p class="empty">Nothing here yet</p>';
+}
+
+list.addEventListener('click',e=>{
+  const b=e.target.closest('.tag');if(!b)return;
+  const c=b.closest('.card'),id=+c.dataset.id,v=+b.dataset.v;
+  if(tags[id]===v)delete tags[id];else tags[id]=v;
+  save();
+  if(filter==='all'){
+    const t=tags[id]||0;c.dataset.t=t;
+    c.querySelectorAll('.tag').forEach(x=>x.classList.toggle('on',+x.dataset.v===t));
+    renderChips();
+  }else render();
+});
+chips.addEventListener('click',e=>{
+  const b=e.target.closest('.chip');if(!b)return;
+  filter=b.dataset.f;render();window.scrollTo({top:0});
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(/^[0-3]+$/.test(h)&&h.length===ORDER.length&&h!==encode()){tags=decode(h);try{localStorage.setItem(KEY,JSON.stringify(tags))}catch(e){}render()}});
+
+load();save();render();
+}
+</script>
+</body>
+</html>
